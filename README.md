@@ -1,4 +1,4 @@
-# Every Tap (working name)
+# Every Tap
 
 Drop in your ORCA card activity CSV and see your year of Puget Sound transit: every tap as a dot, then your year as a story.
 
@@ -20,3 +20,7 @@ It's a static site. Your file is read in your browser, never uploaded and never 
 Never commit a real export. Tests use made-up riders only.
 
 Trolleybus numbers (4300 to 4409, 4500 to 4563) come from Wikipedia's King County Metro fleet list.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
