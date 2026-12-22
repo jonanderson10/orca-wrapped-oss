@@ -33,7 +33,7 @@ function Guess(){
   return <><div className="garage" data-done={done||undefined} aria-hidden="true">{S.buses.map(([b,k],i)=><i key={b} style={{transitionDelay:i*6+'ms'}} data-many={k>5||undefined}><em>{b}</em></i>)}</div>
   <div className="copy"><h1>{done?`${n} different buses.`:'How many different buses did you ride?'}</h1>
     {done?<p>{off===0?'You got it exactly.':off<=Math.max(3,n*.1)?`So close. You said ${g}.`:`You said ${g}.`} {S.once>0&&`${S.once} of them you met only once.`}</p>:
-    <div className="guess-form"><Slider className="sl" value={g} onValueChange={setG} min={1} max={Math.max(100,Math.ceil(S.buses.length*1.6/50)*50)}><SliderValue className="guess-n"/><SliderControl className="sl-c"><SliderTrack className="sl-t"><SliderIndicator className="sl-i"/><SliderThumb className="sl-h" aria-label="Your guess"/></SliderTrack></SliderControl></Slider><button className="btn" onClick={()=>setDone(true)}>Lock it in</button></div>}
+    <div className="guess-form" data-carousel-no-drag=""><Slider className="sl" value={g} onValueChange={setG} min={1} max={Math.max(100,Math.ceil(S.buses.length*1.6/50)*50)}><SliderValue className="guess-n"/><SliderControl className="sl-c"><SliderTrack className="sl-t"><SliderIndicator className="sl-i"/><SliderThumb className="sl-h" aria-label="Your guess"/></SliderTrack></SliderControl></Slider><button className="btn" onClick={()=>setDone(true)}>Lock it in</button></div>}
   </div></>}
 
 function pairOf(){const L=S.luckyTrips,i=L.findIndex((t,j)=>j&&L[j-1].d===t.d)
@@ -68,7 +68,7 @@ function Wire(){
   return <><Art><rect width="1000" height="700" fill="#79c9f5"/><path d="M600 300Q630 240 700 268Q760 210 830 270Q890 262 900 306H590ZM860 190Q900 140 960 176Q1000 160 1040 200H850Z" fill="#c9ecff"/><path d="M0 560Q240 490 520 540T1000 500V700H0Z" fill="#3b86cf"/></Art><div className="road"/>
   <div className="copy"><h1>{pct}% of your buses ran on a wire.</h1><p>{S.wire} of {S.withBus} rides with a bus number were on an electric trolleybus. Pull the wire and let go.</p><button className="btn" onClick={()=>{st.current.x=.5;st.current.off=70;let_()}}>Pluck it</button></div>
   <svg className="wbus" viewBox="0 -62 300 175" aria-hidden="true"><Bus/></svg>
-  <div className="pluck" ref={ref} aria-hidden="true" onPointerDown={e=>{e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);cancelAnimationFrame(st.current.f);drag.current=e.clientY;move(e)}} onPointerMove={move} onPointerUp={()=>{if(drag.current){drag.current=null;let_()}}} onPointerCancel={()=>{drag.current=null;let_()}}><svg width="100%" height="100%"><path ref={path} fill="none" stroke="#0d2748" strokeWidth="5" strokeLinecap="round"/></svg></div></>}
+  <div className="pluck" data-carousel-no-drag="" ref={ref} aria-hidden="true" onPointerDown={e=>{e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);cancelAnimationFrame(st.current.f);drag.current=e.clientY;move(e)}} onPointerMove={move} onPointerUp={()=>{if(drag.current){drag.current=null;let_()}}} onPointerCancel={()=>{drag.current=null;let_()}}><svg width="100%" height="100%"><path ref={path} fill="none" stroke="#0d2748" strokeWidth="5" strokeLinecap="round"/></svg></div></>}
 
 function Day(){const ts=trips.filter(t=>t.d===S.busiest);return <>
   <Art><rect width="1000" height="700" fill="#cbb8ff"/><path d="M620 700Q560 420 800 330T1000 0V700Z" fill="#b19af5"/><path d="M760 700Q700 480 900 400L1000 340V700Z" fill="#8f73e6"/></Art>
@@ -89,10 +89,11 @@ function Ring({ink,hot}){const per=new Map();trips.forEach(t=>{(per.get(t.d)||pe
 function Pass({go}){const [k,setK]=useState('night'),[name,setName]=useState(''),[said,setSaid]=useState(''),[bg,ink,hot]=inks[k];return <>
   <div className="pass" style={{background:bg,color:ink}}><Ring ink={ink} hot={hot}/><div className="stub"><h2>{name?`${name}’s`:'My'} transit year</h2><dl><div><dt>Days out</dt><dd>{S.days}</dd></div><div><dt>Buses met</dt><dd>{S.buses.length}</dd></div><div><dt>Weekdays in a row</dt><dd>{S.streak}</dd></div><div><dt>Top ride</dt><dd>{S.first?.replace('Route ','')}</dd></div></dl></div></div>
   <div className="copy"><h1>No one else has this ring.</h1><p>One ray per day, longer when you tapped more. It names no stops and no times, so it’s made for sharing.</p>
-  <SegmentedControl className="seg paper" aria-label="Card color" value={k} onValueChange={v=>v&&setK(v)}><SegmentedControlIndicator className="seg-ind"/>{Object.keys(inks).map(n=><SegmentedControlItem key={n} className="seg-item" value={n}>{n[0].toUpperCase()+n.slice(1)}</SegmentedControlItem>)}</SegmentedControl>
+  <SegmentedControl className="seg paper" data-carousel-no-drag="" aria-label="Card color" value={k} onValueChange={v=>v&&setK(v)}><SegmentedControlIndicator className="seg-ind"/>{Object.keys(inks).map(n=><SegmentedControlItem key={n} className="seg-item" value={n}>{n[0].toUpperCase()+n.slice(1)}</SegmentedControlItem>)}</SegmentedControl>
   <label className="name" htmlFor="card-name">Name on the card<input id="card-name" value={name} maxLength={18} autoComplete="off" onChange={e=>setName(e.target.value)}/></label>
   <button className="btn" onClick={()=>import.meta.env.MODE==='single'?setSaid('Saving works on the real site, not in this preview.'):savePass({colors:inks[k],name}).then(()=>setSaid('Saved to your downloads.'),()=>setSaid('That didn’t save. Try once more.'))}>Save as a picture</button><p className="said" role="status">{said}</p></div></>}
 
+// Anything draggable inside a card carries data-carousel-no-drag, or a mouse drag on it moves the card too.
 const all=[['open','Start',Open],['guess','Guess your buses',Guess,()=>S.buses.length>=5],['lucky','Your bus',Lucky,()=>S.luckyTrips.length>=3],['four-card','Top route',Four,()=>S.first&&S.firstN>=5],['sky-card','Skyline',Sky],['wire','The wire',Wire,()=>S.wire>=5],['day-card','Busiest day',Day,()=>trips.filter(t=>t.d===S.busiest).length>=3],['sea','Ferries',Sea,()=>trips.some(t=>t.k==='ferry')],['pass-card','Your ring',Pass]]
 export function Story({go}){
   const [cards]=useState(()=>all.filter(c=>!c[3]||c[3]()))

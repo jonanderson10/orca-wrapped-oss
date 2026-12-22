@@ -9,8 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/model.test.js",
-    "test:privacy": "vite build && node --test test/privacy.test.js",
-    "build:single": "vite build --mode single --outDir dist-single"
+    "build:single": "vite build --mode single --outDir dist-single",
+    "test:site": "vite build && node --test test/privacy.test.js test/drag.test.js"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "5.3.1",
