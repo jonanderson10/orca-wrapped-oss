@@ -8,11 +8,12 @@ import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } fro
 import { FileInput, FileInputDropzone, FileInputTrigger } from '@ui-sdk/react/file-input'
 import { Story } from './Story.jsx'
 import { Taps } from './Taps.jsx'
+import { MapView } from './MapView.jsx'
 import { load, setYear, FileProblem, years, year } from './data.js'
 import { sampleCsv } from './sample.js'
 
 load(sampleCsv())
-const here = () => (location.hash === '#story' ? 'story' : 'taps')
+const here = () => ({ '#story': 'story', '#map': 'map' })[location.hash] || 'taps'
 export const Pick = ({ label, value, onPick, items, cls = '' }) =>
   <SegmentedControl className={'seg ' + cls} aria-label={label} value={value} onValueChange={v => v && onPick(v)}>
     <SegmentedControlIndicator className="seg-ind" />
@@ -28,10 +29,10 @@ function App() {
     try { load(await file.text()); setMine(true); setOops(''); setVer(v => v + 1); go('taps') }
     catch (e) { setOops(e instanceof FileProblem ? e.message : 'I couldn’t read that file. Try downloading it again.') }
   }
-  const View = tab === 'story' ? Story : Taps
+  const View = { story: Story, map: MapView, taps: Taps }[tab]
   return <FileInput accept=".csv" maxSize={2e7} value={[]} onValueChange={read} onReject={() => setOops('That needs to be a .csv file, up to 20 MB.')}>
     <header className="top">
-      <Pick label="View" value={tab} onPick={go} items={[['taps', 'Every tap'], ['story', 'Story']]} />
+      <Pick label="View" value={tab} onPick={go} items={[['taps', 'Every tap'], ['map', 'Map'], ['story', 'Story']]} />
       {years.length > 1 && <Pick label="Year" value={String(year)} onPick={y => { setYear(+y); setVer(v => v + 1) }} items={years.map(y => [String(y), y])} />}
       {mine && <FileInputTrigger className="btn quiet">Change file</FileInputTrigger>}
     </header>

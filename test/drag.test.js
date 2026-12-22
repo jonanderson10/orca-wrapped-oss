@@ -1,4 +1,4 @@
-// Dragging a control inside a story card must move the control, not the card.
+// Dragging a control inside a story card must move the control, not the card. Then the lasso and the Map.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { serve, open } from './site.js'
@@ -63,4 +63,43 @@ for (const touch of [false, true]) test(`dragging with ${touch ? 'touch' : 'a mo
   await drag('.board', 120, 120)
   assert.deepEqual(await scroll(), still, 'the page stays put during a lasso')
   assert.equal(await page.locator('.facts dt').first().innerText(), 'Picked')
+
+  await page.getByRole('radio', { name: 'Map', exact: true }).click()
+  const stop = page.locator('.map-stops .stop:not([hidden])'), mid = i => stop.nth(i).boundingBox().then(b => [b.x + b.width / 2, b.y + b.height / 2])
+  await stop.first().waitFor()
+  await page.evaluate(() => document.querySelector('.map-frame').scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(500)
+  const at = await mid(0), rest = await scroll()
+  await drag('.map-frame canvas', 40, 40)
+  await page.waitForTimeout(600)
+  const now = await mid(0)
+  assert.ok(Math.abs(now[0] - at[0] - 40) < 4 && Math.abs(now[1] - at[1] - 40) < 4, `the map follows the drag: ${at} to ${now}`)
+  assert.deepEqual(await scroll(), rest, 'and the page stays put')
+  // A dragged stop moves the map; a pressed one is picked.
+  const other = page.locator('.map-stops .stop[data-stop^="California Ave"]'), name = () => page.locator('.side h2').innerText()
+  const was = await name()
+  await drag('.map-stops .stop[data-stop^="California Ave"]', 50, -30)
+  assert.equal(await name(), was, 'dragging a stop picks nothing')
+  await page.waitForTimeout(600)
+  const [x, y] = await other.boundingBox().then(b => [b.x + b.width / 2, b.y + b.height / 2])
+  if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y)
+  assert.match(await name(), /California Ave/)
+  await other.focus()
+  await page.keyboard.press('ArrowRight')
+  assert.match(await page.evaluate(() => document.activeElement.className), /stop/)
+  assert.doesNotMatch(await page.evaluate(() => document.activeElement.dataset.stop), /California/, 'arrow keys walk to another stop')
+  const days = () => page.locator('.scrub output').innerText(), end = await days()
+  await drag('.scrub .sl-h', touch ? -150 : -400, 0)
+  assert.notEqual(await days(), end, 'the year slider moves')
+  if (touch) {
+    const span = async () => { const a = await mid(0), b = await other.boundingBox(); return Math.hypot(a[0] - b.x, a[1] - b.y) }
+    await page.getByRole('button', { name: 'Most taps' }).click(); await page.waitForTimeout(500)
+    const before = await span(), f = await page.locator('.map-frame').boundingBox(), cx = f.x + f.width / 2, cy = f.y + f.height / 2
+    const two = d => [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }]
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(30) })
+    for (let d = 32; d <= 60; d += 4) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(d) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForTimeout(500)
+    assert.ok(await span() > before * 1.5, 'pinching zooms the map')
+  }
 })
