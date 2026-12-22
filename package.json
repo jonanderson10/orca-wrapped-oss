@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/model.test.js",
+    "test": "node --test test/model.test.js test/map.test.js",
+    "places": "node scripts/places.mjs",
     "build:single": "vite build --mode single --outDir dist-single",
     "test:site": "vite build && node --test test/privacy.test.js test/drag.test.js"
   },
